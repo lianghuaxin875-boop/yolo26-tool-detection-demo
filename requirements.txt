@@ -2,3 +2,6 @@ flask
 ultralytics
 opencv-python
 werkzeug
+openpyxl
+numpy
+pillow
