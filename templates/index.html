@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="基于 YOLO26 的多类别工具识别系统作品集 Demo">
+  <title>YOLO26 Tool Detection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061325'/%3E%3Cpath d='M14 25V14h11M39 14h11v11M50 39v11H39M25 50H14V39' fill='none' stroke='%2338b6ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%238955ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-predict-url="{{ url_for('predict') }}">
+  <div class="page-noise" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="主导航">
+      <a class="brand" href="#overview" aria-label="YOLO26 Tool Detection 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="brand-copy">
+          <strong>YOLO26</strong>
+          <small>Tool Detection</small>
+        </span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links">
+        <a class="active" href="#overview">项目概览</a>
+        <a href="#demo">在线 Demo</a>
+        <a href="#results">实验结果</a>
+        <a href="#pipeline">技术路线</a>
+        <a href="#summary">项目总结</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="overview">
+      <div class="hero-grid container">
+        <div class="hero-copy reveal">
+          <h1>基于 <span class="gradient-text">YOLO26</span> 的<br>多类别工具识别系统</h1>
+          <p>
+            面向工业工具识别场景，完成 20 类工具目标检测、数据增强实验、
+            模型训练评估与可视化分析。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">
+              <span>查看 Demo</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </a>
+            <a class="button button-secondary" href="#results">
+              <span>查看实验结果</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19V9m6 10V5m6 14v-7m4 7H2"></path>
+              </svg>
+            </a>
+          </div>
+          <div class="hero-calibration" aria-hidden="true">
+            <span>00</span><span>25</span><span>50</span><span>75</span><span>100</span>
+          </div>
+        </div>
+
+        <div class="model-showcase reveal" aria-label="YOLO26 模型展示卡片">
+          <span class="corner corner-tl"></span>
+          <span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span>
+          <span class="corner corner-br"></span>
+
+          <div class="model-sidebar">
+            <div class="model-title-row">
+              <div>
+                <span class="micro-label">VISION MODEL</span>
+                <h2>YOLO26 Model</h2>
+              </div>
+              <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+
+            <div class="model-specs">
+              <div class="model-spec">
+                <span class="spec-icon target-icon" aria-hidden="true"></span>
+                <div><small>Task</small><strong>Object Detection</strong></div>
+              </div>
+              <div class="model-spec">
+                <span class="spec-icon grid-icon" aria-hidden="true"></span>
+                <div><small>Dataset</small><strong>20 Classes</strong></div>
+              </div>
+              <div class="model-spec">
+                <span class="spec-icon pulse-icon" aria-hidden="true"></span>
+                <div><small>Mode</small><strong>Real-time Demo</strong></div>
+              </div>
+            </div>
+
+            <div class="legend">
+              <div><span class="legend-dot cyan"></span><span>Confidence</span><b>0.93</b></div>
+              <div><span class="legend-box"></span><span>Bounding Box</span><b>[x, y]</b></div>
+              <div><span class="legend-dot violet"></span><span>Class Label</span><b>tool</b></div>
+            </div>
+          </div>
+
+          <div class="vision-stage">
+            <div class="stage-head">
+              <span>LIVE PREVIEW</span>
+              <span class="live-indicator"><i></i> READY</span>
+            </div>
+            <div class="scan-line" aria-hidden="true"></div>
+            <div class="stage-grid" aria-hidden="true"></div>
+
+            <div class="abstract-tool tool-a" aria-hidden="true"></div>
+            <div class="abstract-tool tool-b" aria-hidden="true"></div>
+            <div class="abstract-tool tool-c" aria-hidden="true"></div>
+
+            <div class="detection-box box-a">
+              <span>duanmeihua 7/8 <b>0.93</b></span>
+            </div>
+            <div class="detection-box box-b">
+              <span>zhuanjietou 1 <b>0.89</b></span>
+            </div>
+            <div class="detection-box box-c">
+              <span>wanxiangtou <b>0.91</b></span>
+            </div>
+
+            <div class="stage-coordinate coordinate-x">X 426.08</div>
+            <div class="stage-coordinate coordinate-y">Y 218.42</div>
+            <div class="stage-footer">
+              <span>INPUT 1280 × 720</span>
+              <span>FPS --</span>
+              <span>DEVICE LOCAL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-section" aria-label="项目核心指标">
+      <div class="metrics container">
+        <article class="metric-card reveal">
+          <span class="metric-index">01</span>
+          <strong class="metric-value" data-value="20" data-suffix=" 类">0</strong>
+          <h3>类别数量</h3>
+          <p>覆盖多类别工业工具</p>
+        </article>
+        <article class="metric-card reveal">
+          <span class="metric-index">02</span>
+          <strong class="metric-value" data-value="57" data-suffix=" 张">0</strong>
+          <h3>验证图片</h3>
+          <p>用于统一模型评估</p>
+        </article>
+        <article class="metric-card reveal">
+          <span class="metric-index">03</span>
+          <strong class="metric-value" data-value="550" data-suffix=" 个">0</strong>
+          <h3>验证实例</h3>
+          <p>标注目标实例总数</p>
+        </article>
+        <article class="metric-card reveal accent">
+          <span class="metric-index">04</span>
+          <strong class="metric-value" data-value="0.978" data-decimals="3">0</strong>
+          <h3>最优 mAP50</h3>
+          <p>目标检测核心指标</p>
+        </article>
+        <article class="metric-card reveal">
+          <span class="metric-index">05</span>
+          <strong class="metric-value" data-value="0.745" data-decimals="3">0</strong>
+          <h3>最优 mAP50-95</h3>
+          <p>严格阈值综合表现</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-number">02 / INTERACTIVE</span>
+            <h2>在线 <span class="gradient-text">Demo</span></h2>
+          </div>
+          <p>真实模型检测体验：上传图片，调用 YOLO26 完成多类别工具识别与结果分析。</p>
+        </div>
+
+        <div class="demo-grid">
+          <article class="demo-panel upload-panel reveal">
+            <div class="panel-header">
+              <div>
+                <span class="status-dot"></span>
+                <h3>上传待检测图片</h3>
+              </div>
+              <span class="panel-meta">INPUT SOURCE</span>
+            </div>
+
+            <input id="imageInput" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp,image/jpeg,image/png,image/bmp,image/webp" hidden>
+            <button class="drop-zone" id="dropZone" type="button" aria-label="选择或拖拽上传图片">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path d="M15 35H11a8 8 0 0 1-.6-16A13 13 0 0 1 35 17a9 9 0 0 1 2 17.8M24 13v22m-8-14 8-8 8 8"></path>
+                </svg>
+              </span>
+              <strong>拖拽图片到此处，或点击选择文件</strong>
+              <small>支持 JPG / JPEG / PNG / BMP / WEBP，图片不超过 20 MB</small>
+              <span class="select-file">选择图片</span>
+            </button>
+
+            <div class="label-upload">
+              <input id="labelInput" type="file" accept=".txt,text/plain" hidden>
+              <button class="label-select-button" id="labelSelectButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8M8 17h5"></path>
+                </svg>
+                <span>上传 YOLO 真实标注</span>
+                <small>可选 · .txt</small>
+              </button>
+              <div class="label-upload-copy">
+                <strong id="labelMeta">未选择标注文件</strong>
+                <span>上传后可计算 TP / FP / FN、Precision、Recall、F1 和 IoU</span>
+              </div>
+              <button class="label-clear-button" id="labelClearButton" type="button" hidden>清除</button>
+            </div>
+
+            <div class="source-preview" id="sourcePreview">
+              <div class="preview-label">
+                <span>原始图片预览</span>
+                <span id="fileMeta">等待上传</span>
+              </div>
+              <div class="preview-frame">
+                <img id="previewImage" alt="上传图片预览">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                  <span class="placeholder-crosshair" aria-hidden="true"></span>
+                  <p>上传图片后将在此处显示原图</p>
+                </div>
+              </div>
+            </div>
+
+            <button class="button button-primary detect-button" id="detectButton" type="button" disabled>
+              <span class="button-content">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z"></path>
+                </svg>
+                <span>开始检测</span>
+              </span>
+              <span class="loading-content" aria-hidden="true">
+                <i class="spinner"></i>
+                <span>检测中...</span>
+              </span>
+            </button>
+          </article>
+
+          <article class="demo-panel result-panel reveal">
+            <div class="panel-header">
+              <div>
+                <span class="status-dot"></span>
+                <h3>检测结果</h3>
+              </div>
+              <span class="panel-meta">MODEL OUTPUT</span>
+            </div>
+
+            <div class="result-status" id="resultStatus" data-state="idle" role="status" aria-live="polite">
+              <span class="result-status-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 2.5 2.5L16 9"></path>
+                </svg>
+              </span>
+              <span id="statusText">等待上传图片并开始检测</span>
+            </div>
+
+            <div class="result-visual" id="resultVisual">
+              <div class="result-empty" id="resultEmpty">
+                <span class="placeholder-crosshair large" aria-hidden="true"></span>
+                <strong>检测结果图</strong>
+                <p>完成模型检测后显示目标框与类别标签</p>
+              </div>
+              <img id="resultImage" alt="YOLO26 检测结果图">
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>序号</th>
+                    <th>类别名称</th>
+                    <th>置信度</th>
+                    <th>bbox 坐标</th>
+                    <th>判定</th>
+                  </tr>
+                </thead>
+                <tbody id="resultTableBody">
+                  <tr class="table-empty-row">
+                    <td colspan="5">暂无检测数据</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="analysis-panel" id="analysisPanel" hidden>
+              <div class="analysis-heading">
+                <div>
+                  <span class="section-number">DETECTION ANALYTICS</span>
+                  <h4>识别数据分析</h4>
+                </div>
+                <span id="evaluationMode">推理统计</span>
+              </div>
+
+              <div class="analysis-metrics">
+                <div><span>检测目标</span><strong id="statTargetCount">0</strong><small>objects</small></div>
+                <div><span>平均置信度</span><strong id="statAverageConfidence">0.000</strong><small>confidence</small></div>
+                <div><span>识别类别</span><strong id="statClassCount">0</strong><small>classes</small></div>
+                <div><span>推理耗时</span><strong id="statInferenceTime">0.0</strong><small>ms</small></div>
+              </div>
+
+              <div class="confidence-range">
+                <span>置信度范围</span>
+                <div><strong id="statMinConfidence">0.000</strong><i></i><strong id="statMaxConfidence">0.000</strong></div>
+              </div>
+
+              <div class="class-distribution">
+                <span>类别分布</span>
+                <div id="classDistribution"><p>暂无类别数据</p></div>
+              </div>
+
+              <div class="evaluation-empty" id="evaluationEmpty">
+                <strong>当前仅展示模型推理统计</strong>
+                <p>上传该图片对应的 YOLO `.txt` 真实标注后，才能准确判断误检与漏检。</p>
+              </div>
+
+              <div class="evaluation-block" id="evaluationBlock" hidden>
+                <div class="evaluation-summary">
+                  <div class="tp"><span>TP 正确检测</span><strong id="evalTp">0</strong></div>
+                  <div class="fp"><span>FP 误检</span><strong id="evalFp">0</strong></div>
+                  <div class="fn"><span>FN 漏检</span><strong id="evalFn">0</strong></div>
+                </div>
+
+                <div class="evaluation-scores">
+                  <div><span>Precision</span><strong id="evalPrecision">0.000</strong></div>
+                  <div><span>Recall</span><strong id="evalRecall">0.000</strong></div>
+                  <div><span>F1 Score</span><strong id="evalF1">0.000</strong></div>
+                  <div><span>平均匹配 IoU</span><strong id="evalMeanIou">0.000</strong></div>
+                </div>
+
+                <div class="evaluation-legend">
+                  <span><i class="tp"></i>绿色：正确检测</span>
+                  <span><i class="fp"></i>红色：误检</span>
+                  <span><i class="fn"></i>橙色：漏检</span>
+                  <span id="iouThresholdText">匹配阈值：IoU ≥ 0.50</span>
+                </div>
+
+                <div class="missed-targets">
+                  <span>漏检目标明细</span>
+                  <div id="missedTargetsList"><p>没有漏检目标</p></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results-section" id="results">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-number">03 / EVALUATION</span>
+            <h2>实验结果</h2>
+          </div>
+          <p>以固定验证集统一评估模型，关注精度、召回率与不同 IoU 阈值下的综合性能。</p>
+        </div>
+
+        <div class="model-result">
+          <div class="model-result-copy reveal">
+            <span>主模型 / 推荐方案</span>
+            <h3>final_mixed <em>YOLO26l</em></h3>
+            <p>
+              综合增强策略 final_mixed 在 mAP50 和 mAP50-95 上表现最好，
+              更适合作为当前项目的主模型方案。
+            </p>
+            <div class="model-tag-line">
+              <span>MODEL: YOLO26l</span>
+              <span>AUG: MIXED</span>
+              <span>STATUS: BEST</span>
+            </div>
+          </div>
+
+          <div class="score-panel reveal">
+            <div class="score-row" style="--score: 96.5%">
+              <div><span>Precision</span><strong>0.965</strong></div>
+              <div class="score-track"><i></i></div>
+              <small><span>0</span><span>1.000</span></small>
+            </div>
+            <div class="score-row" style="--score: 97.2%">
+              <div><span>Recall</span><strong>0.972</strong></div>
+              <div class="score-track"><i></i></div>
+              <small><span>0</span><span>1.000</span></small>
+            </div>
+            <div class="score-row" style="--score: 97.8%">
+              <div><span>mAP50</span><strong>0.978</strong></div>
+              <div class="score-track"><i></i></div>
+              <small><span>0</span><span>1.000</span></small>
+            </div>
+            <div class="score-row" style="--score: 74.5%">
+              <div><span>mAP50-95</span><strong>0.745</strong></div>
+              <div class="score-track"><i></i></div>
+              <small><span>0</span><span>1.000</span></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="subsection-heading reveal">
+          <div>
+            <span class="section-number">04 / AUGMENTATION</span>
+            <h2>数据增强实验</h2>
+          </div>
+          <p>对比单一与组合增强策略，验证复杂场景下的模型稳定性。</p>
+        </div>
+
+        <div class="augmentation-rail">
+          <article class="augment-card reveal">
+            <span class="augment-index">01</span>
+            <div class="augment-visual noise-visual" aria-hidden="true"><i></i></div>
+            <h3>噪声增强</h3>
+            <p>提升模型对噪点、压缩、复杂画质的适应能力。</p>
+          </article>
+          <article class="augment-card reveal">
+            <span class="augment-index">02</span>
+            <div class="augment-visual rotate-visual" aria-hidden="true"><i></i></div>
+            <h3>旋转增强</h3>
+            <p>提升模型对不同工具摆放角度的识别能力。</p>
+          </article>
+          <article class="augment-card reveal">
+            <span class="augment-index">03</span>
+            <div class="augment-visual occlusion-visual" aria-hidden="true"><i></i></div>
+            <h3>遮挡增强</h3>
+            <p>模拟工具被部分遮挡的真实检测场景。</p>
+          </article>
+          <article class="augment-card reveal">
+            <span class="augment-index">04</span>
+            <div class="augment-visual mixed-visual" aria-hidden="true"><i></i></div>
+            <h3>旋转 + 噪声</h3>
+            <p>模拟复杂环境下的综合干扰。</p>
+          </article>
+          <article class="augment-card recommended reveal">
+            <span class="augment-index">05</span>
+            <span class="recommend-mark">推荐方案</span>
+            <div class="augment-visual final-visual" aria-hidden="true"><i></i></div>
+            <h3>final_mixed 综合增强</h3>
+            <p>融合多种增强策略，作为最终推荐方案。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section visualization-section" id="visualization">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-number">05 / VISUALIZATION</span>
+            <h2>可视化展示</h2>
+          </div>
+          <p>预留标准化图像容器，后续可直接替换真实训练曲线、矩阵与预测案例。</p>
+        </div>
+
+        <div class="visual-grid">
+          <article class="visual-card wide reveal">
+            <div class="visual-placeholder chart-placeholder">
+              <span class="replace-label">REPLACE / results.png</span>
+              <svg viewBox="0 0 520 240" role="img" aria-label="训练曲线占位图">
+                <g class="chart-grid">
+                  <path d="M48 28v174M48 202h442M48 160h442M48 118h442M48 76h442M140 28v174M232 28v174M324 28v174M416 28v174"></path>
+                </g>
+                <path class="chart-line cyan-line" d="M48 45C88 75 92 110 128 130s68 22 101 33 70 8 108 20 93 6 153 12"></path>
+                <path class="chart-line violet-line" d="M48 68c38 32 51 69 93 86s73 5 112 24 86 7 122 13 68 3 115 6"></path>
+              </svg>
+            </div>
+            <div class="visual-copy">
+              <div><span>01</span><h3>训练曲线</h3></div>
+              <p>展示模型训练过程中损失与精度指标的变化趋势。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder chart-placeholder">
+              <span class="replace-label">REPLACE / pr_curve.png</span>
+              <svg viewBox="0 0 360 240" role="img" aria-label="PR 曲线占位图">
+                <g class="chart-grid"><path d="M42 24v178M42 202h290M42 158h290M42 114h290M42 70h290"></path></g>
+                <path class="chart-line cyan-line" d="M42 35c70 2 120 8 174 24s91 51 116 143"></path>
+              </svg>
+            </div>
+            <div class="visual-copy">
+              <div><span>02</span><h3>PR 曲线</h3></div>
+              <p>观察模型在不同置信度阈值下的精确率与召回率。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder matrix-placeholder">
+              <span class="replace-label">REPLACE / confusion_matrix.png</span>
+              <div class="matrix" aria-label="混淆矩阵占位图">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <div class="visual-copy">
+              <div><span>03</span><h3>混淆矩阵</h3></div>
+              <p>定位类别之间的错分类关系与薄弱类别。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder image-placeholder">
+              <span class="replace-label">REPLACE / prediction.jpg</span>
+              <div class="mini-box one"><span>tool 0.96</span></div>
+              <div class="mini-box two"><span>tool 0.92</span></div>
+              <span class="placeholder-crosshair large" aria-hidden="true"></span>
+            </div>
+            <div class="visual-copy">
+              <div><span>04</span><h3>预测效果图</h3></div>
+              <p>展示真实测试图片上的目标框、标签和置信度。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder image-placeholder warning-placeholder">
+              <span class="replace-label">REPLACE / missed.jpg</span>
+              <span class="placeholder-crosshair large" aria-hidden="true"></span>
+              <span class="case-label">MISSED / 03</span>
+            </div>
+            <div class="visual-copy">
+              <div><span>05</span><h3>漏检案例</h3></div>
+              <p>分析小目标、遮挡和复杂背景导致的漏检原因。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder image-placeholder error-placeholder">
+              <span class="replace-label">REPLACE / false_positive.jpg</span>
+              <span class="placeholder-crosshair large" aria-hidden="true"></span>
+              <span class="case-label">FALSE POSITIVE / 02</span>
+            </div>
+            <div class="visual-copy">
+              <div><span>06</span><h3>误检案例</h3></div>
+              <p>分析相似外观与背景干扰造成的错误预测。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pipeline-section" id="pipeline">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-number">06 / WORKFLOW</span>
+            <h2>技术路线</h2>
+          </div>
+          <p>从原始数据到可视化报告，建立可复现、可对比、可解释的完整实验链路。</p>
+        </div>
+
+        <div class="pipeline-track reveal">
+          <div class="pipeline-line" aria-hidden="true"></div>
+          <article class="pipeline-step"><span>01</span><i></i><h3>数据采集</h3><small>RAW DATA</small></article>
+          <article class="pipeline-step"><span>02</span><i></i><h3>数据标注</h3><small>ANNOTATION</small></article>
+          <article class="pipeline-step"><span>03</span><i></i><h3>数据增强</h3><small>AUGMENT</small></article>
+          <article class="pipeline-step"><span>04</span><i></i><h3>YOLO26 训练</h3><small>TRAIN</small></article>
+          <article class="pipeline-step"><span>05</span><i></i><h3>验证集评估</h3><small>VALIDATE</small></article>
+          <article class="pipeline-step"><span>06</span><i></i><h3>固定测试集测试</h3><small>TEST</small></article>
+          <article class="pipeline-step"><span>07</span><i></i><h3>混淆矩阵分析</h3><small>ANALYZE</small></article>
+          <article class="pipeline-step final"><span>08</span><i></i><h3>Excel 可视化报告</h3><small>REPORT</small></article>
+        </div>
+
+        <div class="subsection-heading challenges-heading reveal">
+          <div>
+            <span class="section-number">07 / PROBLEM SOLVING</span>
+            <h2>项目难点与解决方案</h2>
+          </div>
+        </div>
+
+        <div class="challenge-grid">
+          <article class="comparison-panel reveal">
+            <div class="comparison-head"><span>CHALLENGES</span><h3>项目难点</h3></div>
+            <ol>
+              <li><span>01</span><p>类别数量较多，部分工具外观相似。</p></li>
+              <li><span>02</span><p>光照、角度、遮挡会导致漏检和误检。</p></li>
+              <li><span>03</span><p>单一数据增强策略提升不稳定。</p></li>
+              <li><span>04</span><p>需要区分错分类、误检、漏检等问题。</p></li>
+            </ol>
+          </article>
+
+          <div class="comparison-axis" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <article class="comparison-panel solution-panel reveal">
+            <div class="comparison-head"><span>SOLUTIONS</span><h3>解决方案</h3></div>
+            <ol>
+              <li><span>01</span><p>构建多种数据增强方案进行对比实验。</p></li>
+              <li><span>02</span><p>使用固定测试集统一评估不同模型。</p></li>
+              <li><span>03</span><p>使用混淆矩阵分析错分类问题。</p></li>
+              <li><span>04</span><p>使用 Excel 自动化图表提升结果可读性。</p></li>
+              <li><span>05</span><p>通过 final_mixed 综合增强方案提升整体表现。</p></li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section summary-section" id="summary">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-number">08 / CONCLUSION</span>
+            <h2>项目总结</h2>
+          </div>
+        </div>
+
+        <blockquote class="summary-quote reveal">
+          <span class="quote-mark">“</span>
+          <p>
+            本项目完成了从数据采集、数据标注、数据增强、YOLO26 模型训练、指标评估、
+            误检漏检分析到可视化报告输出的完整流程。相比单纯训练模型，本项目更加注重
+            模型性能变化原因分析，能够体现计算机视觉、目标检测、数据处理、实验设计和自动化报告能力。
+          </p>
+          <div class="signal-wave" aria-hidden="true"><i></i></div>
+        </blockquote>
+
+        <div class="footer-actions reveal">
+          <a class="button button-secondary" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9c0-1.1-.4-2-1-2.6 3.3-.4 6.8-1.6 6.8-7.4 0-1.6-.6-3-1.5-4.1.1-.4.6-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.8 0C5 .6 3.7 1 3.7 1c-.8 2-.3 3.6-.2 4C2.6 6.1 2 7.5 2 9.1c0 5.8 3.5 7 6.8 7.4-.5.5-.9 1.2-1 2.1V22"></path></svg>
+            <span>GitHub 项目</span>
+          </a>
+          <a class="button button-primary" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"></path></svg>
+            <span>下载报告</span>
+          </a>
+          <a class="button button-secondary" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"></path></svg>
+            <span>联系我</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand-copy"><strong>YOLO26</strong><small>Tool Detection</small></span>
+        </a>
+        <p>多类别工业工具目标检测与实验分析 Demo。</p>
+      </div>
+      <div class="footer-meta">
+        <span>STATIC FRONTEND DEMO</span>
+        <span>HTML / CSS / JAVASCRIPT</span>
+      </div>
+      <p class="copyright">© 2026 YOLO26 Tool Detection.</p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+  </button>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
