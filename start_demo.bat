@@ -12,7 +12,7 @@ if exist ".venv\Scripts\python.exe" (
   goto :check_dependencies
 )
 
-"%BASE_PYTHON%" -c "import flask, ultralytics, cv2" >nul 2>&1
+"%BASE_PYTHON%" -c "import flask, ultralytics, cv2, openpyxl, numpy, PIL" >nul 2>&1
 if not errorlevel 1 (
   set "PYTHON=%BASE_PYTHON%"
   goto :start_server
@@ -24,7 +24,7 @@ if errorlevel 1 goto :error
 set "PYTHON=.venv\Scripts\python.exe"
 
 :check_dependencies
-"%PYTHON%" -c "import flask, ultralytics, cv2" >nul 2>&1
+"%PYTHON%" -c "import flask, ultralytics, cv2, openpyxl, numpy, PIL" >nul 2>&1
 if errorlevel 1 (
   echo Installing project dependencies. The first run may take several minutes...
   "%PYTHON%" -m pip install -r requirements.txt
@@ -32,10 +32,11 @@ if errorlevel 1 (
 )
 
 :start_server
-if not exist "best.pt" (
+if not exist "models\best.pt" (
   echo.
-  echo WARNING: best.pt is missing. The page will open, but detection will not work.
-  echo Place best.pt in: %CD%\best.pt
+  echo WARNING: models\best.pt is missing.
+  echo The page will still open and show all registered models as unavailable.
+  echo Place model weights in: %CD%\models\
   echo.
 )
 

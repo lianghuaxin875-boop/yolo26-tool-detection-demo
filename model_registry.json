@@ -1,0 +1,81 @@
+{
+  "models": [
+    {
+      "id": "final_mixed",
+      "name": "final_mixed YOLO26l",
+      "path": "models/final_mixed.pt",
+      "description": "多策略综合增强模型，当前推荐主模型",
+      "precision": 0.965,
+      "recall": 0.972,
+      "map50": 0.978,
+      "map5095": 0.745,
+      "tag": "推荐模型"
+    },
+    {
+      "id": "noise",
+      "name": "noise YOLO26l",
+      "path": "models/noise.pt",
+      "description": "噪声增强模型，提升复杂画质适应能力",
+      "precision": 0.964,
+      "recall": 0.977,
+      "map50": 0.975,
+      "map5095": 0.739,
+      "tag": "噪声增强"
+    },
+    {
+      "id": "rotate",
+      "name": "rotate YOLO26l",
+      "path": "models/rotate.pt",
+      "description": "旋转增强模型，提升角度泛化能力",
+      "precision": 0.964,
+      "recall": 0.977,
+      "map50": 0.975,
+      "map5095": 0.739,
+      "tag": "旋转增强"
+    },
+    {
+      "id": "occlusion_keep",
+      "name": "occlusion keep YOLO26l",
+      "path": "models/occlusion_keep.pt",
+      "description": "遮挡保留标签模型，提升遮挡场景适应能力",
+      "precision": 0.963,
+      "recall": 0.967,
+      "map50": 0.973,
+      "map5095": 0.735,
+      "tag": "遮挡增强"
+    },
+    {
+      "id": "occlusion_delete",
+      "name": "occlusion delete YOLO26l",
+      "path": "models/occlusion_delete.pt",
+      "description": "遮挡删标签模型，Recall 存在一定波动",
+      "precision": 0.961,
+      "recall": 0.959,
+      "map50": 0.972,
+      "map5095": 0.731,
+      "tag": "遮挡增强"
+    },
+    {
+      "id": "rotate_noise",
+      "name": "rotate + noise YOLO26l",
+      "path": "models/rotate_noise.pt",
+      "description": "旋转加噪声综合增强模型",
+      "precision": 0.959,
+      "recall": 0.952,
+      "map50": 0.971,
+      "map5095": 0.728,
+      "tag": "组合增强"
+    },
+    {
+      "id": "best",
+      "name": "best.pt",
+      "path": "models/best.pt",
+      "description": "当前仓库默认模型",
+      "precision": null,
+      "recall": null,
+      "map50": null,
+      "map5095": null,
+      "tag": "默认"
+    }
+  ]
+}

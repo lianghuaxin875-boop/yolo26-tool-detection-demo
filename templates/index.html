@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="基于 YOLO26 的多类别工具识别系统作品集 Demo">
-  <title>YOLO26 Tool Detection</title>
+  <meta name="description" content="基于 YOLO26 的工业工具识别与多模型评估可视化平台">
+  <title>YOLO26 Tool Detection & Evaluation Dashboard</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061325'/%3E%3Cpath d='M14 25V14h11M39 14h11v11M50 39v11H39M25 50H14V39' fill='none' stroke='%2338b6ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%238955ff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-predict-url="{{ url_for('predict') }}">
+<body
+  data-models-url="{{ url_for('api_models') }}"
+  data-predict-url="{{ url_for('api_predict') }}"
+  data-batch-url="{{ url_for('api_batch_predict') }}"
+  data-compare-url="{{ url_for('api_compare_models') }}"
+>
   <div class="page-noise" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
@@ -29,10 +34,12 @@
 
       <div class="nav-links">
         <a class="active" href="#overview">项目概览</a>
-        <a href="#demo">在线 Demo</a>
+        <a href="#demo">单图检测</a>
+        <a href="#batch">批量检测</a>
+        <a href="#compare">多模型对比</a>
         <a href="#results">实验结果</a>
         <a href="#pipeline">技术路线</a>
-        <a href="#summary">项目总结</a>
+        <a href="#exports">报告导出</a>
       </div>
     </nav>
   </header>
@@ -41,10 +48,11 @@
     <section class="hero section" id="overview">
       <div class="hero-grid container">
         <div class="hero-copy reveal">
-          <h1>基于 <span class="gradient-text">YOLO26</span> 的<br>多类别工具识别系统</h1>
+          <span class="version-badge">DASHBOARD V3.0</span>
+          <h1>基于 <span class="gradient-text">YOLO26</span> 的<br>工业工具识别与评估平台</h1>
           <p>
-            面向工业工具识别场景，完成 20 类工具目标检测、数据增强实验、
-            模型训练评估与可视化分析。
+            支持单图检测、批量测试、TP / FP / FN 与错分类分析、
+            参数调节、Excel 报告导出和多模型对比。
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#demo">
@@ -181,6 +189,62 @@
           <p>真实模型检测体验：上传图片，调用 YOLO26 完成多类别工具识别与结果分析。</p>
         </div>
 
+        <div class="model-control-panel reveal" aria-label="模型与推理参数">
+          <div class="model-selector-card">
+            <div class="control-title">
+              <div>
+                <span class="section-number">MODEL REGISTRY</span>
+                <h3>模型选择</h3>
+              </div>
+              <span class="model-availability" id="modelAvailability" data-state="loading">读取中</span>
+            </div>
+            <label class="field-label" for="modelSelect">当前模型</label>
+            <select id="modelSelect" class="tech-select" aria-describedby="modelDescription">
+              <option value="">正在读取模型注册表...</option>
+            </select>
+            <p id="modelDescription">后端启动后自动检查 models/ 文件夹中的权重。</p>
+            <div class="selected-model-meta">
+              <span id="selectedModelTag">—</span>
+              <div><small>Precision</small><strong id="selectedPrecision">—</strong></div>
+              <div><small>Recall</small><strong id="selectedRecall">—</strong></div>
+              <div><small>mAP50</small><strong id="selectedMap50">—</strong></div>
+              <div><small>mAP50-95</small><strong id="selectedMap5095">—</strong></div>
+            </div>
+          </div>
+
+          <div class="parameter-card">
+            <div class="control-title">
+              <div>
+                <span class="section-number">INFERENCE CONFIG</span>
+                <h3>参数调节</h3>
+              </div>
+              <button type="button" class="parameter-reset" id="parameterReset">恢复默认</button>
+            </div>
+            <div class="parameter-grid">
+              <label>
+                <span>conf <small>置信度阈值</small></span>
+                <input id="confInput" type="number" min="0.01" max="1" step="0.01" value="0.25">
+              </label>
+              <label>
+                <span>iou <small>NMS IoU</small></span>
+                <input id="iouInput" type="number" min="0.1" max="1" step="0.05" value="0.60">
+              </label>
+              <label>
+                <span>imgsz <small>输入尺寸</small></span>
+                <select id="imgszInput" class="tech-select">
+                  <option>320</option><option>416</option><option>512</option>
+                  <option selected>640</option><option>768</option><option>960</option>
+                </select>
+              </label>
+              <label>
+                <span>match_iou <small>评估匹配阈值</small></span>
+                <input id="matchIouInput" type="number" min="0.1" max="1" step="0.05" value="0.50">
+              </label>
+            </div>
+            <p class="parameter-note">conf 与 iou 用于 YOLO 推理；match_iou 仅用于真实标注匹配分析。</p>
+          </div>
+        </div>
+
         <div class="demo-grid">
           <article class="demo-panel upload-panel reveal">
             <div class="panel-header">
@@ -282,12 +346,13 @@
                     <th>类别名称</th>
                     <th>置信度</th>
                     <th>bbox 坐标</th>
+                    <th>模型名称</th>
                     <th>判定</th>
                   </tr>
                 </thead>
                 <tbody id="resultTableBody">
                   <tr class="table-empty-row">
-                    <td colspan="5">暂无检测数据</td>
+                    <td colspan="6">暂无检测数据</td>
                   </tr>
                 </tbody>
               </table>
@@ -329,6 +394,7 @@
                   <div class="tp"><span>TP 正确检测</span><strong id="evalTp">0</strong></div>
                   <div class="fp"><span>FP 误检</span><strong id="evalFp">0</strong></div>
                   <div class="fn"><span>FN 漏检</span><strong id="evalFn">0</strong></div>
+                  <div class="misclass"><span>错分类</span><strong id="evalMisclass">0</strong></div>
                 </div>
 
                 <div class="evaluation-scores">
@@ -342,6 +408,7 @@
                   <span><i class="tp"></i>绿色：正确检测</span>
                   <span><i class="fp"></i>红色：误检</span>
                   <span><i class="fn"></i>橙色：漏检</span>
+                  <span><i class="misclass"></i>紫色：错分类</span>
                   <span id="iouThresholdText">匹配阈值：IoU ≥ 0.50</span>
                 </div>
 
@@ -352,6 +419,125 @@
               </div>
             </div>
           </article>
+        </div>
+
+        <div class="evaluation-details reveal" id="evaluationDetails" hidden>
+          <details open>
+            <summary><span>TP 正确检测明细</span><strong id="tpDetailCount">0</strong></summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th>序号</th><th>预测类别</th><th>真实类别</th><th>置信度</th><th>IoU</th><th>预测 bbox</th><th>GT bbox</th></tr></thead>
+              <tbody id="tpTableBody"><tr class="table-empty-row"><td colspan="7">暂无 TP 数据</td></tr></tbody>
+            </table></div>
+          </details>
+          <details>
+            <summary><span>FP 误检明细</span><strong id="fpDetailCount">0</strong></summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th>序号</th><th>预测类别</th><th>置信度</th><th>预测 bbox</th><th>错误类型</th></tr></thead>
+              <tbody id="fpTableBody"><tr class="table-empty-row"><td colspan="5">暂无 FP 数据</td></tr></tbody>
+            </table></div>
+          </details>
+          <details>
+            <summary><span>FN 漏检明细</span><strong id="fnDetailCount">0</strong></summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th>序号</th><th>真实类别</th><th>GT bbox</th><th>错误类型</th></tr></thead>
+              <tbody id="fnTableBody"><tr class="table-empty-row"><td colspan="4">暂无 FN 数据</td></tr></tbody>
+            </table></div>
+          </details>
+          <details>
+            <summary><span>错分类明细</span><strong id="misclassDetailCount">0</strong></summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th>序号</th><th>预测类别</th><th>真实类别</th><th>置信度</th><th>IoU</th><th>预测 bbox</th><th>GT bbox</th><th>错误类型</th></tr></thead>
+              <tbody id="misclassTableBody"><tr class="table-empty-row"><td colspan="8">暂无错分类数据</td></tr></tbody>
+            </table></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section batch-section" id="batch">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="section-number">03 / BATCH TEST</span><h2>批量检测</h2></div>
+          <p>按图片与 YOLO 标注的基础文件名自动匹配，统一统计整批数据的检测与评估结果。</p>
+        </div>
+
+        <div class="batch-layout">
+          <article class="demo-panel batch-input-card reveal">
+            <div class="panel-header"><div><span class="status-dot"></span><h3>批量任务配置</h3></div><span class="panel-meta">MULTI FILE</span></div>
+            <input id="batchImagesInput" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" multiple hidden>
+            <input id="batchLabelsInput" type="file" accept=".txt" multiple hidden>
+            <div class="batch-file-actions">
+              <button type="button" class="batch-file-button" id="batchImagesButton"><strong>选择多张图片</strong><small id="batchImagesMeta">尚未选择图片</small></button>
+              <button type="button" class="batch-file-button" id="batchLabelsButton"><strong>选择多个标注</strong><small id="batchLabelsMeta">可选，按同名匹配</small></button>
+            </div>
+            <button class="button button-primary detect-button" id="batchDetectButton" type="button" disabled>
+              <span class="button-content"><span>开始批量检测</span></span>
+              <span class="loading-content"><i class="spinner"></i><span>批量检测中...</span></span>
+            </button>
+            <div class="batch-progress" id="batchProgress" hidden>
+              <div><span id="batchProgressText">正在准备任务...</span><strong id="batchProgressValue">0%</strong></div>
+              <i><b id="batchProgressBar"></b></i>
+            </div>
+            <div class="result-status" id="batchStatus" data-state="idle" role="status"><span id="batchStatusText">等待选择批量图片</span></div>
+          </article>
+
+          <article class="demo-panel batch-summary-card reveal">
+            <div class="panel-header"><div><span class="status-dot"></span><h3>批量汇总</h3></div><span class="panel-meta">AGGREGATION</span></div>
+            <div class="batch-summary-grid" id="batchSummaryGrid">
+              <div><span>图片总数</span><strong data-key="total_images">—</strong></div>
+              <div><span>成功图片</span><strong data-key="successful_images">—</strong></div>
+              <div><span>预测目标</span><strong data-key="total_predictions">—</strong></div>
+              <div><span>GT 目标</span><strong data-key="total_gt">—</strong></div>
+              <div class="tp"><span>TP</span><strong data-key="tp">—</strong></div>
+              <div class="fp"><span>FP</span><strong data-key="fp">—</strong></div>
+              <div class="fn"><span>FN</span><strong data-key="fn">—</strong></div>
+              <div class="misclass"><span>错分类</span><strong data-key="misclassifications">—</strong></div>
+              <div><span>Precision</span><strong data-key="precision">—</strong></div>
+              <div><span>Recall</span><strong data-key="recall">—</strong></div>
+              <div><span>F1</span><strong data-key="f1">—</strong></div>
+              <div><span>平均 IoU</span><strong data-key="avg_match_iou">—</strong></div>
+              <div><span>平均耗时</span><strong data-key="avg_inference_time_ms">—</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="table-wrap dashboard-table reveal">
+          <table>
+            <thead><tr><th>图片名</th><th>模型名称</th><th>检测目标</th><th>GT</th><th>TP</th><th>FP</th><th>FN</th><th>错分类</th><th>Precision</th><th>Recall</th><th>F1</th><th>平均 IoU</th><th>推理耗时</th><th>结果图</th></tr></thead>
+            <tbody id="batchTableBody"><tr class="table-empty-row"><td colspan="14">暂无批量检测数据</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compare-section" id="compare">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="section-number">04 / MODEL BENCHMARK</span><h2>多模型对比</h2></div>
+          <p>使用完全一致的图片与参数横向比较不同数据增强模型，最多同时选择 4 个模型。</p>
+        </div>
+
+        <div class="compare-control demo-panel reveal">
+          <div class="compare-upload-row">
+            <label class="batch-file-button"><strong>对比图片</strong><small id="compareImageMeta">点击选择同一张图片</small><input id="compareImageInput" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden></label>
+            <label class="batch-file-button"><strong>对应标注</strong><small id="compareLabelMeta">可选 YOLO .txt</small><input id="compareLabelInput" type="file" accept=".txt" hidden></label>
+          </div>
+          <div>
+            <span class="field-label">选择 2–4 个可用模型</span>
+            <div class="compare-model-options" id="compareModelOptions"><p>正在读取模型列表...</p></div>
+          </div>
+          <button class="button button-primary" id="compareButton" type="button" disabled>开始模型对比</button>
+          <div class="result-status" id="compareStatus" data-state="idle" role="status"><span id="compareStatusText">等待选择图片和模型</span></div>
+        </div>
+
+        <div class="compare-result-grid" id="compareResultGrid">
+          <div class="compare-empty">完成模型对比后，将在这里横向展示各模型结果图与指标。</div>
+        </div>
+        <div class="table-wrap dashboard-table reveal">
+          <table>
+            <thead><tr><th>模型名称</th><th>Precision</th><th>Recall</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th><th>错分类</th><th>平均 IoU</th><th>检测目标</th><th>推理耗时</th><th>综合评价</th></tr></thead>
+            <tbody id="compareTableBody"><tr class="table-empty-row"><td colspan="12">暂无模型对比数据</td></tr></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -402,6 +588,26 @@
               <div class="score-track"><i></i></div>
               <small><span>0</span><span>1.000</span></small>
             </div>
+          </div>
+        </div>
+
+        <div class="experiment-table-card reveal">
+          <div class="control-title">
+            <div><span class="section-number">FIXED TEST SET</span><h3>增强策略模型对比</h3></div>
+            <span class="model-availability" data-state="available">6 MODELS</span>
+          </div>
+          <div class="table-wrap">
+            <table class="experiment-table">
+              <thead><tr><th>模型</th><th>Precision</th><th>Recall</th><th>mAP50</th><th>mAP50-95</th><th>实验说明</th></tr></thead>
+              <tbody>
+                <tr class="recommended-row"><td><strong>final_mixed</strong><small>推荐</small></td><td>0.965<i style="--metric:96.5%"></i></td><td>0.972<i style="--metric:97.2%"></i></td><td>0.978<i style="--metric:97.8%"></i></td><td>0.745<i style="--metric:74.5%"></i></td><td>综合增强策略，当前推荐主模型。</td></tr>
+                <tr><td><strong>noise</strong></td><td>0.964<i style="--metric:96.4%"></i></td><td>0.977<i style="--metric:97.7%"></i></td><td>0.975<i style="--metric:97.5%"></i></td><td>0.739<i style="--metric:73.9%"></i></td><td>噪声增强，复杂画质下表现稳定。</td></tr>
+                <tr><td><strong>rotate</strong></td><td>0.964<i style="--metric:96.4%"></i></td><td>0.977<i style="--metric:97.7%"></i></td><td>0.975<i style="--metric:97.5%"></i></td><td>0.739<i style="--metric:73.9%"></i></td><td>旋转增强，角度泛化较好。</td></tr>
+                <tr><td><strong>occlusion_keep</strong></td><td>0.963<i style="--metric:96.3%"></i></td><td>0.967<i style="--metric:96.7%"></i></td><td>0.973<i style="--metric:97.3%"></i></td><td>0.735<i style="--metric:73.5%"></i></td><td>遮挡保留标签，提升遮挡场景适应能力。</td></tr>
+                <tr><td><strong>occlusion_delete</strong></td><td>0.961<i style="--metric:96.1%"></i></td><td>0.959<i style="--metric:95.9%"></i></td><td>0.972<i style="--metric:97.2%"></i></td><td>0.731<i style="--metric:73.1%"></i></td><td>遮挡删标签，Recall 有一定波动。</td></tr>
+                <tr><td><strong>rotate_noise</strong></td><td>0.959<i style="--metric:95.9%"></i></td><td>0.952<i style="--metric:95.2%"></i></td><td>0.971<i style="--metric:97.1%"></i></td><td>0.728<i style="--metric:72.8%"></i></td><td>综合干扰下性能略有下降。</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -488,6 +694,20 @@
             <div class="visual-copy">
               <div><span>02</span><h3>PR 曲线</h3></div>
               <p>观察模型在不同置信度阈值下的精确率与召回率。</p>
+            </div>
+          </article>
+
+          <article class="visual-card reveal">
+            <div class="visual-placeholder chart-placeholder">
+              <span class="replace-label">REPLACE / f1_curve.png</span>
+              <svg viewBox="0 0 360 240" role="img" aria-label="F1 曲线占位图">
+                <g class="chart-grid"><path d="M42 24v178M42 202h290M42 158h290M42 114h290M42 70h290"></path></g>
+                <path class="chart-line violet-line" d="M42 190c48-115 107-142 160-128s96 36 130 126"></path>
+              </svg>
+            </div>
+            <div class="visual-copy">
+              <div><span>03</span><h3>F1 曲线</h3></div>
+              <p>分析不同置信度阈值下 Precision 与 Recall 的综合平衡点。</p>
             </div>
           </article>
 
@@ -607,6 +827,40 @@
       </div>
     </section>
 
+    <section class="section export-section" id="exports">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="section-number">08 / REPORT CENTER</span><h2>报告导出</h2></div>
+          <p>将检测明细、评估指标和模型对比结果导出为结构化 Excel，批量结果可打包下载。</p>
+        </div>
+        <div class="export-grid">
+          <article class="export-card reveal">
+            <span>01</span><h3>单图检测报告</h3>
+            <p>Summary、检测明细、TP / FP / FN、错分类与参数。</p>
+            <button class="button button-secondary" id="exportSingleButton" type="button" disabled>导出 Excel</button>
+          </article>
+          <article class="export-card reveal">
+            <span>02</span><h3>批量检测报告</h3>
+            <p>批量汇总、逐图指标、全部检测结果与错误分析。</p>
+            <button class="button button-secondary" id="exportBatchButton" type="button" disabled>导出 Excel</button>
+          </article>
+          <article class="export-card reveal">
+            <span>03</span><h3>批量结果图片</h3>
+            <p>结果图、评估图、summary.json 与 Excel 报告统一打包。</p>
+            <button class="button button-secondary" id="downloadZipButton" type="button" disabled>下载 ZIP</button>
+          </article>
+          <article class="export-card reveal">
+            <span>04</span><h3>多模型对比报告</h3>
+            <p>不同模型的统计指标、检测明细和综合评价。</p>
+            <button class="button button-secondary" id="exportCompareButton" type="button" disabled>导出 Excel</button>
+          </article>
+        </div>
+        <div class="result-status export-status" id="exportStatus" data-state="idle" role="status">
+          <span id="exportStatusText">完成对应检测任务后即可导出报告</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section summary-section" id="summary">
       <div class="container">
         <div class="section-heading reveal">
@@ -627,11 +881,11 @@
         </blockquote>
 
         <div class="footer-actions reveal">
-          <a class="button button-secondary" href="#">
+          <a class="button button-secondary" href="https://github.com/lianghuaxin875-boop/yolo26-tool-detection-demo" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9c0-1.1-.4-2-1-2.6 3.3-.4 6.8-1.6 6.8-7.4 0-1.6-.6-3-1.5-4.1.1-.4.6-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.8 0C5 .6 3.7 1 3.7 1c-.8 2-.3 3.6-.2 4C2.6 6.1 2 7.5 2 9.1c0 5.8 3.5 7 6.8 7.4-.5.5-.9 1.2-1 2.1V22"></path></svg>
             <span>GitHub 项目</span>
           </a>
-          <a class="button button-primary" href="#">
+          <a class="button button-primary" href="#exports">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"></path></svg>
             <span>下载报告</span>
           </a>
@@ -651,11 +905,11 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="brand-copy"><strong>YOLO26</strong><small>Tool Detection</small></span>
         </a>
-        <p>多类别工业工具目标检测与实验分析 Demo。</p>
+        <p>工业工具检测、批量评估与多模型对比平台。</p>
       </div>
       <div class="footer-meta">
-        <span>STATIC FRONTEND DEMO</span>
-        <span>HTML / CSS / JAVASCRIPT</span>
+        <span>DASHBOARD V3.0</span>
+        <span>FLASK / YOLO / OPENPYXL</span>
       </div>
       <p class="copyright">© 2026 YOLO26 Tool Detection.</p>
     </div>
